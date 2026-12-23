@@ -1,51 +1,63 @@
 import {
-  Geist,
-  Geist_Mono,
-  Space_Grotesk,
+  IBM_Plex_Mono,
   IBM_Plex_Sans_Thai,
+  Inter,
+  Inter_Tight,
 } from "next/font/google";
 import "./globals.css";
 import Providers from "./components/Providers";
 import Navbar from "./components/Navbar";
-import Ambient from "./components/Ambient";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin"],
+  weight: ["600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
+  weight: "400",
 });
 
+// Inter has no Thai glyphs, so Thai text falls through to this one
 const plexThai = IBM_Plex_Sans_Thai({
-  variable: "--font-thai",
+  variable: "--font-plex-thai",
   subsets: ["thai"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
 });
+
+const title = "Wongsathorn Phumthong | Software Developer นนทบุรี";
+const description =
+  "พอร์ตโฟลิโอของนักพัฒนาซอฟต์แวร์ที่เข้าใจโจทย์ธุรกิจ รวมผลงานเว็บแอป ประสบการณ์ และทักษะการพัฒนาระบบเว็บ";
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
 export const metadata = {
-  title: "Wongsathorn — Portfolio",
-  description: "Personal portfolio website",
+  // Vercel sets the host. Link previews need absolute image addresses.
+  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
+  title,
+  description,
+  openGraph: { title, description, type: "website", locale: "th_TH", images: ["/share.png"] },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport = {
-  themeColor: "#06040b",
+  themeColor: "#F7F7F4",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${plexThai.variable} antialiased`}
-      >
-        <Ambient />
+    <html
+      lang="th"
+      className={`${interTight.variable} ${inter.variable} ${plexMono.variable} ${plexThai.variable}`}
+    >
+      <body>
         <Providers>
           <Navbar />
           {children}

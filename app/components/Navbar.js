@@ -3,41 +3,42 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePortfolio } from "../context/PortfolioContext";
 
+const LINKS = [
+  { href: "/", label: "หน้าเว็บ" },
+  { href: "/admin", label: "จัดการ" },
+  { href: "/profile", label: "โปรไฟล์" },
+];
+
+// Header for the internal pages. The home and project pages bring
+// their own (home/SiteNav).
 export default function Navbar() {
   const pathname = usePathname() ?? "";
   const { profile } = usePortfolio();
+  if (pathname === "/" || pathname.startsWith("/projects/")) return null;
 
-  const firstName = (profile.name || "Portfolio").split(" ")[0];
-  const mark = firstName.slice(0, 1).toUpperCase() || "P";
+  const links =
+    process.env.NODE_ENV === "production" ? LINKS.slice(0, 1) : LINKS;
 
   return (
-    <header className="site-header">
-      <div className="container header-inner">
-        <Link href="/" className="brand" aria-label="Home">
-          <span className="brand-mark">{mark}</span>
-          <span className="brand-name">{profile.name || "Portfolio"}</span>
+    <header className="sticky top-0 z-50 border-b border-line bg-paper">
+      <div className="wrap-narrow flex h-[72px] items-center justify-between gap-4">
+        <Link
+          href="/"
+          className="truncate font-display text-[20px] font-semibold tracking-[-0.03em]"
+        >
+          {profile.name}
         </Link>
-        <nav className="nav">
-          <Link href="/" className={pathname === "/" ? "active" : ""}>
-            Work
-          </Link>
-          {pathname === "/" && <a href="#contact">Contact</a>}
-          {process.env.NODE_ENV !== "production" && (
-            <>
-              <Link
-                href="/admin"
-                className={pathname === "/admin" ? "active" : ""}
-              >
-                Manage
-              </Link>
-              <Link
-                href="/profile"
-                className={pathname === "/profile" ? "active" : ""}
-              >
-                Profile
-              </Link>
-            </>
-          )}
+        <nav className="flex gap-5 text-[16px]">
+          {links.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              className={pathname === href ? "text-link" : "hover:underline"}
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
       </div>
     </header>

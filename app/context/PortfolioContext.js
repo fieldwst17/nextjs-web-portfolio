@@ -1,22 +1,15 @@
 "use client";
 import { createContext, useContext, useState, useEffect } from "react";
+import { SAMPLE_PROJECTS } from "../data/projects";
 
 const PortfolioContext = createContext(null);
 
-const SAMPLE_PROJECTS = [
-  {
-    id: 1,
-    name: "ระบบจัดการหอพัก",
-    description:
-      "เว็บนี้คือ ระบบจัดการหอพัก (Dormitory Management System) ที่พัฒนาด้วย Next.js โดยมีจุดประสงค์หลักเพื่อ แทนที่กระดาษ/เอกสารด้วยฐานข้อมูลดิจิทัล และช่วยให้ผู้ดูแลหอพักจัดการงานประจำวันได้ง่ายขึ้น อีกทั้งระบบนี้ยังช่วยให้เจ้าของหอพักเปลี่ยนจากการจดบันทึกด้วยกระดาษมาเป็นระบบดิจิทัลครบวงจร ตั้งแต่รับผู้เช่า ทำสัญญา จดมิเตอร์ ออกบิล ไปจนถึงติดตามการชำระเงิน",
-    url: "https://dormitory-nextjs-web.vercel.app/",
-  },
-];
-
 const DEFAULT_PROFILE = {
   name: "Wongsathorn Phumthong (Field)",
-  bio: "Front-end developer focused on clean interfaces and fast, accessible implementations.",
-  email: "fieldly710@gmail.com",
+  bio: "นักพัฒนาซอฟต์แวร์ที่เข้าใจปัญหาของธุรกิจ ออกแบบแนวทางแก้ไข และพัฒนาเป็นเว็บเพื่อแก้ไข",
+  bioEn:
+    "A software developer who understands business problems, designs solutions, and builds websites that solve them.",
+  email: "wongsathorn.phu@gmail.com",
   avatar: null,
 };
 

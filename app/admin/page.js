@@ -30,11 +30,11 @@ export default function AdminPage() {
     if (!form.name.trim()) return;
     if (editingId !== null) {
       updateProject(editingId, { ...form });
-      showToast("Project updated successfully");
+      showToast("บันทึกการแก้ไขแล้ว");
       setEditingId(null);
     } else {
       addProject({ ...form });
-      showToast("Project added!");
+      showToast("เพิ่มโปรเจกต์แล้ว");
     }
     setForm(EMPTY_FORM);
   };
@@ -61,26 +61,24 @@ export default function AdminPage() {
     }
     deleteProject(deleteTarget);
     setDeleteTarget(null);
-    showToast("Project deleted", "error");
+    showToast("ลบโปรเจกต์แล้ว", "error");
   };
 
+  // Export every field, including the ones this form does not edit.
   const exportCode = projects
-    .map((p, i) => {
-      const comma = i < projects.length - 1 ? "," : "";
-      return `  {\n    id: ${i + 1},\n    name: ${JSON.stringify(p.name)},\n    description: ${JSON.stringify(p.description)},\n    url: ${JSON.stringify(p.url)},\n  }${comma}`;
-    })
+    .map((p) => `  ${JSON.stringify(p, null, 2).replace(/\n/g, "\n  ")},`)
     .join("\n");
 
   const handleCopyExport = () => {
-    const text = `const SAMPLE_PROJECTS = [\n${exportCode}\n];`;
+    const text = `export const SAMPLE_PROJECTS = [\n${exportCode}\n];`;
     navigator.clipboard.writeText(text).then(() => {
-      showToast("Copied! Paste ใน PortfolioContext.js แล้ว redeploy");
+      showToast("คัดลอกแล้ว นำไปวางใน data/projects.js แล้ว redeploy");
       setShowExport(false);
     });
   };
 
   return (
-    <main className="container main">
+    <main className="wrap-narrow main">
       {/* Toast notification */}
       {toast && (
         <div className={`toast toast-${toast.type}`}>{toast.message}</div>
@@ -93,22 +91,22 @@ export default function AdminPage() {
             className="modal export-modal"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3>Export Projects to Code</h3>
+            <h3>ส่งออกโปรเจกต์เป็นโค้ด</h3>
             <p>
-              Copy โค้ดนี้ วางแทน <code>SAMPLE_PROJECTS</code> ใน{" "}
-              <code>app/context/PortfolioContext.js</code> แล้ว push ขึ้น Vercel
-              — ข้อมูลจะฝังอยู่ใน repo ถาวร ไม่หายเมื่อ redeploy
+              คัดลอกโค้ดนี้ไปวางแทน <code>SAMPLE_PROJECTS</code> ใน{" "}
+              <code>app/data/projects.js</code> แล้ว push ขึ้น Vercel
+              ข้อมูลจะฝังอยู่ใน repo ถาวร ไม่หายเมื่อ redeploy
             </p>
-            <pre className="export-code">{`const SAMPLE_PROJECTS = [\n${exportCode}\n];`}</pre>
+            <pre className="export-code">{`export const SAMPLE_PROJECTS = [\n${exportCode}\n];`}</pre>
             <div className="modal-actions">
               <button
                 className="btn btn-ghost"
                 onClick={() => setShowExport(false)}
               >
-                Close
+                ปิด
               </button>
               <button className="btn btn-primary" onClick={handleCopyExport}>
-                Copy to Clipboard
+                คัดลอก
               </button>
             </div>
           </div>
@@ -119,20 +117,19 @@ export default function AdminPage() {
       {deleteTarget !== null && (
         <div className="modal-overlay" onClick={() => setDeleteTarget(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h3>Delete project?</h3>
+            <h3>ลบโปรเจกต์นี้?</h3>
             <p>
-              This will permanently remove the project. This action cannot be
-              undone.
+              โปรเจกต์จะถูกลบถาวรและกู้คืนไม่ได้
             </p>
             <div className="modal-actions">
               <button
                 className="btn btn-ghost"
                 onClick={() => setDeleteTarget(null)}
               >
-                Cancel
+                ยกเลิก
               </button>
               <button className="btn btn-danger" onClick={handleDelete}>
-                Delete
+                ลบ
               </button>
             </div>
           </div>
@@ -141,12 +138,12 @@ export default function AdminPage() {
 
       <div className="admin-header">
         <h1 className="page-title">
-          {editingId !== null ? "Edit Project" : "Add New Project"}
+          {editingId !== null ? "แก้ไขโปรเจกต์" : "เพิ่มโปรเจกต์ใหม่"}
         </h1>
         <p className="page-sub">
           {editingId !== null
-            ? "Update the details of your project below."
-            : "Fill in the details to add a new project to your portfolio."}
+            ? "แก้รายละเอียดของโปรเจกต์ด้านล่าง"
+            : "กรอกรายละเอียดเพื่อเพิ่มโปรเจกต์ลงในพอร์ตโฟลิโอ"}
         </p>
       </div>
 
@@ -155,13 +152,13 @@ export default function AdminPage() {
         <form onSubmit={handleSubmit} className="project-form">
           <div className="form-group">
             <label className="form-label" htmlFor="name">
-              Project Name *
+              ชื่อโปรเจกต์ *
             </label>
             <input
               id="name"
               name="name"
               className="form-input"
-              placeholder="e.g. My Awesome App"
+              placeholder="เช่น ระบบจองห้องประชุม"
               value={form.name}
               onChange={handleChange}
               required
@@ -170,13 +167,13 @@ export default function AdminPage() {
 
           <div className="form-group">
             <label className="form-label" htmlFor="description">
-              Description
+              รายละเอียด
             </label>
             <textarea
               id="description"
               name="description"
               className="form-input form-textarea"
-              placeholder="What does this project do? What technologies were used?"
+              placeholder="โปรเจกต์นี้ทำอะไร และใช้เทคโนโลยีอะไรบ้าง"
               rows={3}
               value={form.description}
               onChange={handleChange}
@@ -185,7 +182,7 @@ export default function AdminPage() {
 
           <div className="form-group">
             <label className="form-label" htmlFor="url">
-              Project URL
+              ลิงก์โปรเจกต์
             </label>
             <input
               id="url"
@@ -205,11 +202,11 @@ export default function AdminPage() {
                 className="btn btn-ghost"
                 onClick={handleCancel}
               >
-                Cancel
+                ยกเลิก
               </button>
             )}
             <button type="submit" className="btn btn-primary">
-              {editingId !== null ? "Update Project" : "+ Add Project"}
+              {editingId !== null ? "บันทึก" : "+ เพิ่มโปรเจกต์"}
             </button>
           </div>
         </form>
@@ -218,7 +215,7 @@ export default function AdminPage() {
       {/* Project list */}
       <div className="admin-list-header">
         <h2>
-          All Projects
+          โปรเจกต์ทั้งหมด
           <span className="badge">{projects.length}</span>
         </h2>
         {projects.length > 0 && (
@@ -226,7 +223,7 @@ export default function AdminPage() {
             className="btn btn-ghost btn-sm"
             onClick={() => setShowExport(true)}
           >
-            📤 Export to Code
+            ส่งออกเป็นโค้ด
           </button>
         )}
       </div>
@@ -234,7 +231,7 @@ export default function AdminPage() {
       {projects.length === 0 ? (
         <div className="empty-state">
           <div className="empty-icon">📁</div>
-          <p>No projects yet. Add your first one above!</p>
+          <p>ยังไม่มีโปรเจกต์ เพิ่มชิ้นแรกได้ที่ฟอร์มด้านบน</p>
         </div>
       ) : (
         <div className="admin-list">
@@ -265,13 +262,13 @@ export default function AdminPage() {
                   onClick={() => handleEdit(project)}
                   disabled={editingId === project.id}
                 >
-                  {editingId === project.id ? "Editing…" : "Edit"}
+                  {editingId === project.id ? "กำลังแก้ไข" : "แก้ไข"}
                 </button>
                 <button
                   className="btn btn-danger btn-sm"
                   onClick={() => setDeleteTarget(project.id)}
                 >
-                  Delete
+                  ลบ
                 </button>
               </div>
             </div>

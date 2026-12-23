@@ -1,8 +1,11 @@
 'use client';
+import { notFound } from 'next/navigation';
 import { useState, useRef, useEffect } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 
 export default function ProfilePage() {
+  if (process.env.NODE_ENV === 'production') notFound();
+
   const { profile, updateProfile, hydrated } = usePortfolio();
   const [form, setForm] = useState({ name: '', bio: '', email: '' });
   const [toast, setToast] = useState(null);
@@ -35,13 +38,13 @@ export default function ProfilePage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      showToast('Please select an image file.', 'error');
+      showToast('กรุณาเลือกไฟล์รูปภาพ', 'error');
       return;
     }
     const reader = new FileReader();
     reader.onload = (ev) => {
       updateProfile({ avatar: ev.target.result });
-      showToast('Profile photo updated!');
+      showToast('เปลี่ยนรูปแล้ว');
     };
     reader.readAsDataURL(file);
     e.target.value = '';
@@ -51,7 +54,7 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!form.name.trim()) return;
     updateProfile({ ...form });
-    showToast('Profile saved!');
+    showToast('บันทึกโปรไฟล์แล้ว');
   };
 
   const initials = (form.name || '?')
@@ -63,14 +66,14 @@ export default function ProfilePage() {
     .toUpperCase() || '?';
 
   return (
-    <main className="container main">
+    <main className="wrap-narrow main">
       {toast && (
         <div className={`toast toast-${toast.type}`}>{toast.message}</div>
       )}
 
       <div className="admin-header">
-        <h1 className="page-title">Profile</h1>
-        <p className="page-sub">Set your name, bio, and profile photo shown on your portfolio.</p>
+        <h1 className="page-title">โปรไฟล์</h1>
+        <p className="page-sub">ตั้งชื่อ คำแนะนำตัว และรูปที่จะแสดงในพอร์ตโฟลิโอ</p>
       </div>
 
       <div className="profile-card">
@@ -81,15 +84,15 @@ export default function ProfilePage() {
             onClick={handleAvatarClick}
             role="button"
             tabIndex={0}
-            aria-label="Change profile photo"
+            aria-label="เปลี่ยนรูปโปรไฟล์"
             onKeyDown={e => e.key === 'Enter' && handleAvatarClick()}
           >
             {profile.avatar ? (
-              <img src={profile.avatar} alt="Profile" className="avatar-img" />
+              <img src={profile.avatar} alt="รูปโปรไฟล์" className="avatar-img" />
             ) : (
               <div className="avatar-initials">{initials}</div>
             )}
-            <div className="avatar-overlay">Change Photo</div>
+            <div className="avatar-overlay">เปลี่ยนรูป</div>
           </div>
           <input
             ref={fileInputRef}
@@ -102,42 +105,42 @@ export default function ProfilePage() {
             <button
               type="button"
               className="btn btn-ghost btn-sm"
-              onClick={() => { updateProfile({ avatar: null }); showToast('Photo removed'); }}
+              onClick={() => { updateProfile({ avatar: null }); showToast('ลบรูปแล้ว'); }}
             >
-              Remove
+              ลบรูป
             </button>
           )}
-          <p className="avatar-hint">Click to change photo</p>
+          <p className="avatar-hint">คลิกเพื่อเปลี่ยนรูป</p>
         </div>
 
         {/* Profile form */}
         <form onSubmit={handleSubmit} className="project-form profile-form">
           <div className="form-group">
-            <label className="form-label" htmlFor="pname">Display Name *</label>
+            <label className="form-label" htmlFor="pname">ชื่อที่แสดง *</label>
             <input
               id="pname"
               name="name"
               className="form-input"
-              placeholder="Your full name"
+              placeholder="ชื่อ นามสกุล"
               value={form.name}
               onChange={handleChange}
               required
             />
           </div>
           <div className="form-group">
-            <label className="form-label" htmlFor="bio">Bio</label>
+            <label className="form-label" htmlFor="bio">แนะนำตัว</label>
             <textarea
               id="bio"
               name="bio"
               className="form-input form-textarea"
-              placeholder="Tell visitors a bit about yourself, your skills, and what you do..."
+              placeholder="เล่าเกี่ยวกับตัวคุณ ความถนัด และงานที่ทำ"
               rows={4}
               value={form.bio}
               onChange={handleChange}
             />
           </div>
           <div className="form-group">
-            <label className="form-label" htmlFor="email">Email</label>
+            <label className="form-label" htmlFor="email">อีเมล</label>
             <input
               id="email"
               name="email"
@@ -149,7 +152,7 @@ export default function ProfilePage() {
             />
           </div>
           <div className="form-actions">
-            <button type="submit" className="btn btn-primary">Save Profile</button>
+            <button type="submit" className="btn btn-primary">บันทึกโปรไฟล์</button>
           </div>
         </form>
       </div>
