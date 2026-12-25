@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { useLang } from "../../context/language";
+import { useReducedMotion } from "../../context/useReducedMotion";
 import { SKILL_CATEGORIES } from "../../data/skills";
 import { EASE, FadeUp, Mark } from "./ui";
 
@@ -81,7 +82,7 @@ export default function Capabilities() {
   const reduced = useReducedMotion();
   const [scattered, setScattered] = useState(null); // null until the visitor uses the button
   const [open, setOpen] = useState(0);
-  const sorted = scattered === null ? inView || Boolean(reduced) : !scattered;
+  const sorted = scattered === null ? inView || reduced : !scattered;
 
   // On a phone the details can be off screen, so bring them into view.
   const touched = useRef(false);

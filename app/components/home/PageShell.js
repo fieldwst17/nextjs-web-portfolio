@@ -6,7 +6,7 @@ import { usePortfolio } from "../../context/PortfolioContext";
 const PageContext = createContext(null);
 export const usePage = () => useContext(PageContext);
 
-async function copyText(text) {
+export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
     return true;
@@ -64,6 +64,9 @@ export default function PageShell({ children }) {
 
   return (
     <PageContext.Provider value={{ copyLabel, copyEmail }}>
+      <noscript>
+        <style>{`[data-fade] { opacity: 1 !important; transform: none !important; }`}</style>
+      </noscript>
       <div className="page-grid" aria-hidden="true">
         <div className="wrap cols h-full">
           {Array.from({ length: 12 }, (_, i) => (

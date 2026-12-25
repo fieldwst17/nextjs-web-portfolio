@@ -64,7 +64,7 @@ export default function ProjectPage({ id, fallback, studies }) {
   const index = projects.findIndex((p) => p.id === id);
   const project = projects[index] ?? localize(fallback, lang);
   const study = studies?.[lang];
-  const { lead, facts, stack, coverRatio = "4 / 3" } = study ?? {};
+  const { lead, facts, stack } = study ?? {};
   const name = project?.name;
 
   useTitle(name && `${name} | Wongsathorn Phumthong`);
@@ -110,11 +110,8 @@ export default function ProjectPage({ id, fallback, studies }) {
                 )}
               </div>
               <figure className="col-span-full lg:col-span-6">
-                <div
-                  className={clsx("relative overflow-hidden rounded-[6px] border border-line", coverRatio === "4 / 5" && "max-w-[440px]")}
-                  style={{ aspectRatio: coverRatio }}
-                >
-                  <Preview project={project} priority />
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[6px] border border-line">
+                  <Preview project={project} preload />
                 </div>
                 {!project.image && project.preview && (
                   <figcaption className="mt-3 text-[15px] text-muted">{t("ภาพจำลองหน้าจอ ใช้ข้อมูลตัวอย่าง", "Illustration of the screen, with sample data")}</figcaption>

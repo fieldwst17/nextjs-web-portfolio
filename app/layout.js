@@ -55,6 +55,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="th"
+      data-scroll-behavior="smooth" // lets Next.js jump to the top on page changes
       className={`${interTight.variable} ${inter.variable} ${plexMono.variable} ${plexThai.variable}`}
     >
       <body>

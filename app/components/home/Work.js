@@ -29,12 +29,11 @@ export function Stack() {
   );
 }
 
-// Size, offset and note corner for each slot in the loose grid. Repeats every four.
+// Size, offset and note corner for each slot in the loose grid. Repeats every three.
 const LAYOUT = [
   { card: "md:col-span-7", ratio: "aspect-[4/3]", note: "right-4 md:-right-10 rotate-2" },
   { card: "md:col-span-4 md:col-start-9 md:self-end md:mb-20", ratio: "aspect-[4/5]", note: "right-4 md:right-auto md:-left-8 -rotate-3" },
-  { card: "md:col-span-4", ratio: "aspect-[4/5]", note: "right-4 md:-right-8 -rotate-2" },
-  { card: "md:col-span-7 md:col-start-6 md:mt-28", ratio: "aspect-[4/3]", note: "right-4 rotate-3" },
+  { card: "md:col-span-7 md:col-start-4 md:mt-12", ratio: "aspect-[4/3]", note: "right-4 md:-right-10 -rotate-2" },
 ];
 
 export function Work() {

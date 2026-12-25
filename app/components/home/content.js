@@ -17,7 +17,7 @@ export const NAV = [
 export const HIGHLIGHTS = [
   ["เครื่องมือหลัก", "TypeScript, Next.js, NestJS, PostgreSQL"],
   ["จุดเด่น", "วิเคราะห์ปัญหาและออกแบบระบบ"],
-  ["ผลงาน", "4 ระบบ ตั้งแต่งานซ่อมบำรุงถึงขนส่ง"],
+  ["ผลงาน", "3 ระบบ ซ่อมบำรุงรถ หอพัก และขนส่ง"],
 ];
 
 export const STACK = [

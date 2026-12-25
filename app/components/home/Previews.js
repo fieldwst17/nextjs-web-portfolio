@@ -110,38 +110,6 @@ function DormitoryPreview() {
   );
 }
 
-function EventPreview() {
-  const { t } = useLang();
-  return (
-    <Frame w={640} h={800} bg={INK} label={t("ระบบลงทะเบียนงาน: ที่นั่งคงเหลือและแบบฟอร์ม", "Event registration: seats left and the form")}>
-      <text x={56} y={96} fontSize={20} fill="#A8A8A1">{t("ที่นั่งคงเหลือ", "Seats left")}</text>
-      <text x={48} y={236} fontSize={152} letterSpacing={-7} fill={PAPER} style={HEAD}>18</text>
-      <text x={250} y={232} fontSize={24} fill="#A8A8A1">{t("จาก 50", "of 50")}</text>
-      {Array.from({ length: 50 }, (_, i) => (
-        <rect
-          key={i}
-          x={56 + (i % 10) * 54}
-          y={280 + Math.floor(i / 10) * 38}
-          width={42}
-          height={26}
-          rx={3}
-          fill={i < 32 ? "#5C5C57" : i === 32 ? NOTE : "none"}
-          stroke={i < 32 ? "none" : i === 32 ? NOTE : "#A8A8A1"}
-        />
-      ))}
-      <rect x={56} y={506} width={528} height={238} rx={6} fill={PAPER} />
-      {[t("ชื่อ นามสกุล", "Full name"), t("เบอร์โทร", "Phone")].map((name, i) => (
-        <g key={name} transform={`translate(${80 + i * 244} 536)`}>
-          <text y={16}>{name}</text>
-          <rect y={30} width={236} height={48} rx={4} fill="#FFFFFF" stroke={MUTED} />
-        </g>
-      ))}
-      <rect x={80} y={640} width={180} height={52} rx={4} fill={INK} />
-      <text x={170} y={672} fill={PAPER} textAnchor="middle" fontWeight={500}>{t("ลงทะเบียน", "Register")}</text>
-    </Frame>
-  );
-}
-
 function ShipmentPreview() {
   const { t } = useLang();
   const drops = [[t("ต้นทาง", "Origin"), t("คลังบางนา", "Bang Na depot"), "08:00"], [t("จุดที่ 1", "Stop 1"), t("สมุทรปราการ", "Samut Prakan"), "09:20"], [t("จุดที่ 2", "Stop 2"), t("ฉะเชิงเทรา", "Chachoengsao"), "10:45"], [t("จุดที่ 3", "Stop 3"), t("ชลบุรี", "Chonburi"), "12:10"]];
@@ -179,11 +147,10 @@ function ShipmentPreview() {
 const PREVIEWS = {
   fleet: FleetPreview,
   dormitory: DormitoryPreview,
-  event: EventPreview,
   shipment: ShipmentPreview,
 };
 
-export function Preview({ project, priority }) {
+export function Preview({ project, preload }) {
   const { t } = useLang();
   if (project.image) {
     return (
@@ -191,7 +158,7 @@ export function Preview({ project, priority }) {
         src={project.image}
         alt={t(`หน้าจอของ${project.name}`, `Screenshot of ${project.name}`)}
         fill
-        priority={priority}
+        preload={preload}
         sizes="(min-width: 768px) 58vw, 100vw"
         className="object-cover object-top"
       />

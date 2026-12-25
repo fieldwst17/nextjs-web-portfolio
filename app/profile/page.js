@@ -2,18 +2,20 @@
 import { notFound } from 'next/navigation';
 import { useState, useRef, useEffect } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { useToast } from '../context/useToast';
 
 export default function ProfilePage() {
   if (process.env.NODE_ENV === 'production') notFound();
 
   const { profile, updateProfile, hydrated } = usePortfolio();
   const [form, setForm] = useState({ name: '', bio: '', email: '' });
-  const [toast, setToast] = useState(null);
+  const [toast, showToast] = useToast();
   const fileInputRef = useRef(null);
 
   // Sync form with localStorage data once hydrated
   useEffect(() => {
     if (hydrated) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- runs once, after the saved profile loads
       setForm({
         name: profile.name || '',
         bio: profile.bio || '',
@@ -21,11 +23,6 @@ export default function ProfilePage() {
       });
     }
   }, [hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const showToast = (message, type = 'success') => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
-  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -43,8 +40,8 @@ export default function ProfilePage() {
     }
     const reader = new FileReader();
     reader.onload = (ev) => {
-      updateProfile({ avatar: ev.target.result });
-      showToast('เปลี่ยนรูปแล้ว');
+      if (updateProfile({ avatar: ev.target.result })) showToast('เปลี่ยนรูปแล้ว');
+      else showToast('บันทึกรูปไม่สำเร็จ ลองใช้ไฟล์ที่เล็กกว่า 3 MB', 'error');
     };
     reader.readAsDataURL(file);
     e.target.value = '';
@@ -52,9 +49,10 @@ export default function ProfilePage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.name.trim()) return;
-    updateProfile({ ...form });
-    showToast('บันทึกโปรไฟล์แล้ว');
+    const data = { ...form, name: form.name.trim() };
+    if (!data.name) return;
+    if (updateProfile(data)) showToast('บันทึกโปรไฟล์แล้ว');
+    else showToast('บันทึกไม่สำเร็จ พื้นที่ในเบราว์เซอร์เต็มหรือถูกปิดไว้', 'error');
   };
 
   const initials = (form.name || '?')
@@ -88,6 +86,7 @@ export default function ProfilePage() {
             onKeyDown={e => e.key === 'Enter' && handleAvatarClick()}
           >
             {profile.avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a data URL from this browser
               <img src={profile.avatar} alt="รูปโปรไฟล์" className="avatar-img" />
             ) : (
               <div className="avatar-initials">{initials}</div>

@@ -13,12 +13,25 @@ const DEFAULT_PROFILE = {
   avatar: null,
 };
 
+function save(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+    return true;
+  } catch {
+    return false; // storage full or unavailable
+  }
+}
+
 export function PortfolioProvider({ children }) {
   const [projects, setProjects] = useState(SAMPLE_PROJECTS);
   const [profile, setProfileState] = useState(DEFAULT_PROFILE);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    // Only the Manage and Profile pages write here, and they exist only in
+    // development. Old saved data must not replace what is deployed.
+    if (process.env.NODE_ENV === "production") return;
+    /* eslint-disable react-hooks/set-state-in-effect -- the server cannot read localStorage, so it loads after hydration */
     try {
       const storedProjects = localStorage.getItem("pf_projects");
       const storedProfile = localStorage.getItem("pf_profile");
@@ -29,39 +42,32 @@ export function PortfolioProvider({ children }) {
       // localStorage unavailable (private browsing, etc.)
     }
     setHydrated(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
+  // Each change below returns false, and changes nothing, when it cannot be saved.
   const persistProjects = (data) => {
+    if (!save("pf_projects", data)) return false;
     setProjects(data);
-    try {
-      localStorage.setItem("pf_projects", JSON.stringify(data));
-    } catch {
-      /* ignore */
-    }
+    return true;
   };
 
-  const addProject = (project) => {
+  const addProject = (project) =>
     persistProjects([...projects, { ...project, id: Date.now() }]);
-  };
 
-  const updateProject = (id, updates) => {
+  const updateProject = (id, updates) =>
     persistProjects(
       projects.map((p) => (p.id === id ? { ...p, ...updates } : p)),
     );
-  };
 
-  const deleteProject = (id) => {
+  const deleteProject = (id) =>
     persistProjects(projects.filter((p) => p.id !== id));
-  };
 
   const updateProfile = (data) => {
     const updated = { ...profile, ...data };
+    if (!save("pf_profile", updated)) return false;
     setProfileState(updated);
-    try {
-      localStorage.setItem("pf_profile", JSON.stringify(updated));
-    } catch {
-      /* ignore */
-    }
+    return true;
   };
 
   return (

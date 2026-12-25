@@ -23,9 +23,6 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
       <PageShell>
-        <noscript>
-          <style>{`[data-fade] { opacity: 1 !important; transform: none !important; }`}</style>
-        </noscript>
         <SiteNav />
         <main>
           <Hero />

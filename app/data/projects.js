@@ -46,24 +46,6 @@ export const SAMPLE_PROJECTS = [
     },
   },
   {
-    id: 3,
-    name: "ระบบลงทะเบียนงาน พร้อมที่นั่งคงเหลือ",
-    description:
-      "ระบบลงทะเบียนเข้างาน แสดงที่นั่งคงเหลือ พร้อมหน้า Back Office สำหรับผู้ดูแล",
-    url: "",
-    repo: "https://github.com/fieldwst17/event-registration-app",
-    year: "2026",
-    stack: "Next.js, MongoDB",
-    insight: "เบอร์เดิมลงทะเบียนซ้ำไม่ได้ เพราะมี unique index",
-    preview: "event",
-    en: {
-      name: "Event registration with live seat count",
-      description:
-        "Event registration that shows the seats left, with a back office for the organizer.",
-      insight: "A unique index stops the same phone registering twice",
-    },
-  },
-  {
     id: 4,
     name: "ระบบใบงานขนส่ง ครบทุกจุดส่งและค่าใช้จ่าย",
     description:
@@ -73,6 +55,7 @@ export const SAMPLE_PROJECTS = [
     year: "2026",
     stack: "Next.js, PostgreSQL, Docker",
     insight: "จุดส่งมีลำดับกำกับ เส้นทางจึงไม่สลับ",
+    image: "/projects/shipment.jpg",
     preview: "shipment",
     en: {
       name: "Shipment jobs with every stop and cost",

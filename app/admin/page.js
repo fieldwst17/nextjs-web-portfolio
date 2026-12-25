@@ -1,9 +1,12 @@
 "use client";
 import { notFound } from "next/navigation";
 import { useState } from "react";
+import { copyText } from "../components/home/PageShell";
 import { usePortfolio } from "../context/PortfolioContext";
+import { useToast } from "../context/useToast";
 
 const EMPTY_FORM = { name: "", description: "", url: "" };
+const SAVE_FAILED = "บันทึกไม่สำเร็จ พื้นที่ในเบราว์เซอร์เต็มหรือถูกปิดไว้";
 
 export default function AdminPage() {
   if (process.env.NODE_ENV === "production") notFound();
@@ -11,14 +14,9 @@ export default function AdminPage() {
   const { projects, addProject, updateProject, deleteProject } = usePortfolio();
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
-  const [toast, setToast] = useState(null);
+  const [toast, showToast] = useToast();
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [showExport, setShowExport] = useState(false);
-
-  const showToast = (message, type = "success") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
-  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -27,15 +25,16 @@ export default function AdminPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.name.trim()) return;
-    if (editingId !== null) {
-      updateProject(editingId, { ...form });
-      showToast("บันทึกการแก้ไขแล้ว");
-      setEditingId(null);
-    } else {
-      addProject({ ...form });
-      showToast("เพิ่มโปรเจกต์แล้ว");
+    const data = { ...form, name: form.name.trim() };
+    if (!data.name) return;
+    const editing = editingId !== null;
+    const saved = editing ? updateProject(editingId, data) : addProject(data);
+    if (!saved) {
+      showToast(SAVE_FAILED, "error");
+      return;
     }
+    showToast(editing ? "บันทึกการแก้ไขแล้ว" : "เพิ่มโปรเจกต์แล้ว");
+    setEditingId(null);
     setForm(EMPTY_FORM);
   };
 
@@ -55,12 +54,15 @@ export default function AdminPage() {
   };
 
   const handleDelete = () => {
+    setDeleteTarget(null);
+    if (!deleteProject(deleteTarget)) {
+      showToast(SAVE_FAILED, "error");
+      return;
+    }
     if (editingId === deleteTarget) {
       setEditingId(null);
       setForm(EMPTY_FORM);
     }
-    deleteProject(deleteTarget);
-    setDeleteTarget(null);
     showToast("ลบโปรเจกต์แล้ว", "error");
   };
 
@@ -69,12 +71,14 @@ export default function AdminPage() {
     .map((p) => `  ${JSON.stringify(p, null, 2).replace(/\n/g, "\n  ")},`)
     .join("\n");
 
-  const handleCopyExport = () => {
+  const handleCopyExport = async () => {
     const text = `export const SAMPLE_PROJECTS = [\n${exportCode}\n];`;
-    navigator.clipboard.writeText(text).then(() => {
-      showToast("คัดลอกแล้ว นำไปวางใน data/projects.js แล้ว redeploy");
-      setShowExport(false);
-    });
+    if (!(await copyText(text))) {
+      showToast("คัดลอกไม่สำเร็จ เลือกโค้ดแล้วคัดลอกเอง", "error");
+      return;
+    }
+    showToast("คัดลอกแล้ว นำไปวางใน data/projects.js แล้ว redeploy");
+    setShowExport(false);
   };
 
   return (
